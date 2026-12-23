@@ -581,8 +581,8 @@ footer{background:var(--black);color:#f2efe7;padding:64px 28px 46px;overflow:hid
         <p class="fineprint" id="copyNote">For deals, partnerships, speaking and AI builds.</p></div>
       <div class="reveal"><div class="kicker">Newsletter</div>
         <div class="bigmail">Notes from the operator.</div>
-        <form class="nlform" id="nlForm"><input type="email" required placeholder="Your email" aria-label="Your email"><button type="submit">Subscribe</button></form>
-        <p class="fineprint" id="nlNote">Join 10k+ founders and investors. Occasional, valuable, no noise. By entering your email you agree to be signed up to the list.</p></div>
+        <form class="nlform" id="nlForm"><input type="email" id="nlEmail" required placeholder="Your email" aria-label="Your email"><button type="submit">Subscribe</button></form>
+        <p class="fineprint" id="nlNote">Join 10k+ founders and investors. Occasional, valuable, no noise. Unsubscribe anytime. MTIP, 16137 Biscayne Blvd, North Miami Beach, FL 33160.</p></div>
     </div>
   </div>
 </section>
@@ -633,7 +633,7 @@ footer{background:var(--black);color:#f2efe7;padding:64px 28px 46px;overflow:hid
       </div>
     </div>
     <div id="footWrap"><div id="footGiant" aria-hidden="true">Makabi</div><canvas id="fireCanvas2"></canvas></div>
-    <p class="fnote">Make The Impossible Possible. This is a preview of the new MichaelMakabi.com, built alongside the current site, which stays live and untouched until you say go. Preview build: the newsletter and copy buttons are front-end only here.</p>
+    <p class="fnote">Make The Impossible Possible. The classic site lives at michaelmakabi.com. This is the experience. Newsletter mail comes from MTIP, 16137 Biscayne Blvd, North Miami Beach, FL 33160, and every send carries an unsubscribe link.</p>
   </div>
 </footer>
 
@@ -659,13 +659,18 @@ var lerp=function(a,b,t){return a+(b-a)*t;};
 /* marquee */
 var mq=document.getElementById("mqTrack"); mq.innerHTML+=mq.innerHTML;
 
-/* copy + newsletter (preview) */
+/* copy + newsletter */
 document.getElementById("copyMail").addEventListener("click",function(){
   var n=document.getElementById("copyNote"); function done(){n.textContent="Copied. Talk soon.";}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText("mtip@hey.com").then(done,done);}else{done();}
 });
 document.getElementById("nlForm").addEventListener("submit",function(e){e.preventDefault();
-  document.getElementById("nlNote").textContent="You're in (preview only: connect the form to the list before launch). Welcome to the ecosystem.";});
+  var em=document.getElementById("nlEmail").value.trim(), note=document.getElementById("nlNote");
+  note.textContent="Joining\u2026";
+  fetch("https://sezigczgwezeecgobuqd.supabase.co/functions/v1/newsletter-subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})})
+  .then(function(r){return r.json();}).then(function(d){
+    note.textContent=d&&d.ok?(d.already?"You're already on the list. Welcome back.":"You're in. Welcome to the ecosystem."):"That email didn't take \u2014 check it and try again.";
+  }).catch(function(){ note.textContent="Couldn't reach the list just now \u2014 try again in a moment, or email mtip@hey.com."; });});
 
 /* reveals */
 var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}});},{threshold:0.12});
